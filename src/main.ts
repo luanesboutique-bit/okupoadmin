@@ -21,6 +21,7 @@ const dashboardSection = document.getElementById("dashboard-section")!;
 const loginForm = document.getElementById("login-form") as HTMLFormElement;
 const loginError = document.getElementById("login-error")!;
 const tablaColaboradores = document.getElementById("tabla-colaboradores")!;
+const tablaSolicitudes = document.getElementById("tabla-solicitudes")!;
 const modalVerificacion = document.getElementById("modal-verificacion")!;
 const closeButton = document.querySelector(".close-button")!;
 const authStatus = document.getElementById("auth-status")!;
@@ -119,9 +120,104 @@ function switchSection(sectionId: string) {
 
   if (sectionId === "lista-pendientes") {
     cargarPendientes();
+  } else if (sectionId === "lista-solicitudes") {
+    cargarSolicitudes();
   } else if (sectionId === "infrastructure-info") {
     cargarInfraestructura();
   }
+}
+
+async function cargarSolicitudes() {
+  if (!authToken) return;
+  tablaSolicitudes.innerHTML = "<div class='results-placeholder'>Cargando solicitudes...</div>";
+
+  try {
+    const response = await fetch(`${API_URL}/solicitudes`, {
+      headers: { "Authorization": `Bearer ${authToken}` }
+    });
+    
+    if (!response.ok) throw new Error("Error al cargar solicitudes");
+
+    const solicitudes = await response.json();
+    renderizarSolicitudes(solicitudes);
+  } catch (error: any) {
+    tablaSolicitudes.innerHTML = `<div style="color: #dc2626; padding: 1rem;">Error: ${error.message}</div>`;
+  }
+}
+
+function renderizarSolicitudes(solicitudes: any[]) {
+  if (solicitudes.length === 0) {
+    tablaSolicitudes.innerHTML = "<div class='results-placeholder'>No hay solicitudes registradas.</div>";
+    return;
+  }
+
+  tablaSolicitudes.innerHTML = solicitudes.map(sol => {
+    let desgloseHtml = "";
+    if (sol.detalles_adicionales) {
+      try {
+        const detalles = JSON.parse(sol.detalles_adicionales);
+        if (detalles.desglose_financiero) {
+          const d = detalles.desglose_financiero;
+          
+          // Cálculo de retenciones específicas para el técnico
+          const isr_tecnico = d.total * 0.01; 
+          const imss_tecnico = d.total * 0.015;
+          const a_pagar_tecnico = d.reparto.tecnico - isr_tecnico - imss_tecnico;
+
+          desgloseHtml = `
+            <div class="financial-breakdown">
+              <p style="font-size: 0.8rem; color: #666; margin-bottom: 10px;">
+                * Los impuestos ISR/IMSS son retenciones que se pagan por cuenta del prestador al SAT/IMSS.
+              </p>
+              
+              <p>💰 <b>Total Cobrado al Cliente: $${d.total.toFixed(2)}</b></p>
+              <p style="color: #c2410c;">💳 Gasto Conekta: -$${d.gasto_conekta.toFixed(2)}</p>
+              <p>✅ <b>Base para Reparto: $${d.base_reparto.toFixed(2)}</b></p>
+              
+              <div class="technician-detail" style="margin: 10px 0; padding: 10px; background: #e0f2fe; border-radius: 6px;">
+                <p>👉 <b>Técnico (75%): $${d.reparto.tecnico.toFixed(2)}</b></p>
+                <p style="margin-left: 15px; font-size: 0.85rem;">├─ ⚠️ RETENER ISR (1%): -$${isr_tecnico.toFixed(2)}</p>
+                <p style="margin-left: 15px; font-size: 0.85rem;">└─ ⚠️ RETENER IMSS (1.5%): -$${imss_tecnico.toFixed(2)}</p>
+                <p style="margin-left: 15px; font-weight: bold; color: #065f46;">└─ ✅ A PAGAR AL TÉCNICO: $${a_pagar_tecnico.toFixed(2)}</p>
+              </div>
+
+              <p>🏢 Empresa (15%): $${d.reparto.empresa.toFixed(2)}</p>
+              <p>💎 D'Mayoral (5%): $${d.reparto.mayoral.toFixed(2)}</p>
+              <p>🤝 Socio (5%): $${d.reparto.socio.toFixed(2)}</p>
+              <hr>
+              <p style="margin-bottom: 5px;">🧾 <b>Impuestos Globales: $${d.impuestos.total_impuestos.toFixed(2)}</b></p>
+              <div style="margin-left: 15px; font-size: 0.85rem; color: #444;">
+                <p>├─ 🏦 <b>SAT</b> (Se paga al Servicio de Administración Tributaria):</p>
+                <p style="margin-left: 15px;">IVA (8%): $${d.impuestos.iva.toFixed(2)} | ISR: $${d.impuestos.isr.toFixed(2)} → <b>Total SAT: $${(d.impuestos.iva + d.impuestos.isr).toFixed(2)}</b></p>
+                <p>└─ 🏥 <b>IMSS</b> (Se paga al Seguro Social): $${d.impuestos.imss.toFixed(2)}</p>
+              </div>
+              
+              <p style="margin-top: 15px; font-size: 0.8rem; background: #fef3c7; padding: 8px; border-radius: 4px;">
+                ℹ️ <b>LIQUIDACIÓN:</b> ${detalles.metodo_pago === 'tarjeta' ? 'Tarjetas → Se libera en 2 días hábiles' : 'Efectivo/SPEI → Disponible más rápido'}
+              </p>
+            </div>
+          `;
+        }
+      } catch (e) {
+        desgloseHtml = "<p><i>Detalles financieros no disponibles</i></p>";
+      }
+    }
+
+    return `
+      <div class="solicitud-card">
+        <div class="solicitud-header">
+          <span class="status-badge ${sol.estado.toLowerCase()}">${sol.estado}</span>
+          <strong>Solicitud #${sol.id}</strong>
+          <span class="fecha">${new Date(sol.fecha_creacion).toLocaleString()}</span>
+        </div>
+        <div class="solicitud-body">
+          <p>📍 <b>Ubicación:</b> ${sol.calle || ''} ${sol.numero || ''}, ${sol.colonia || ''}</p>
+          <p>📝 <b>Descripción:</b> ${sol.descripcion_detallada}</p>
+          ${desgloseHtml}
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
 async function cargarInfraestructura() {

@@ -37,6 +37,7 @@
             <h1>💎 Admin Okupo</h1>
             <nav class="main-nav">
               <button class="nav-link active" data-section="lista-pendientes">Pendientes</button>
+              <button class="nav-link" data-section="lista-solicitudes">Solicitudes</button>
               <button class="nav-link" data-section="infrastructure-info">Infraestructura</button>
               <button class="nav-link" data-section="sql-console">SQL Console</button>
             </nav>
@@ -55,6 +56,15 @@
             <div id="tabla-colaboradores">
               <!-- Los datos se cargarán aquí -->
               <p>No hay colaboradores pendientes.</p>
+            </div>
+          </section>
+
+          <!-- Solicitudes Section -->
+          <section id="lista-solicitudes" class="content-section hidden">
+            <h2>Solicitudes de Servicio (Okupo Clic)</h2>
+            <p class="section-desc">Monitoreo en tiempo real de los servicios solicitados y su desglose financiero.</p>
+            <div id="tabla-solicitudes" class="solicitudes-container">
+              <div class="results-placeholder">No hay solicitudes activas.</div>
             </div>
           </section>
 
