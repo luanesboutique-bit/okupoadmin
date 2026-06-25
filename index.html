@@ -34,16 +34,15 @@
       <div id="dashboard-section" class="hidden">
         <header>
           <div class="header-content">
-            <h1>💎 Admin Okupo</h1>
+            <img src="./static/logo_okupo.svg" style="width: 150px; height: auto;">
             <nav class="main-nav">
-              <button class="nav-link active" data-section="lista-pendientes">Pendientes</button>
-              <button class="nav-link" data-section="lista-solicitudes">Solicitudes</button>
-              <button class="nav-link" data-section="infrastructure-info">Infraestructura</button>
-              <button class="nav-link" data-section="sql-console">SQL Console</button>
+            <button class="nav-link" data-section="lista-pendientes">Pendientes</button>
+            <button class="nav-link" data-section="lista-solicitudes">Solicitudes</button>
+            <button class="nav-link" data-section="gestion-precios">Precios</button>
+            <button class="nav-link" data-section="infrastructure-info">SQL</button>
             </nav>
             <div class="header-right">
-              <div id="auth-status">Conectado</div>
-              <button id="btn-logout" class="btn-secondary">Cerrar Sesión</button>
+              <button id="btn-logout" class="btn-secondary">Salir</button>
             </div>
           </div>
         </header>
@@ -54,7 +53,6 @@
             <h2>Colaboradores Pendientes de Verificación</h2>
             <div id="loading" class="hidden">Cargando...</div>
             <div id="tabla-colaboradores">
-              <!-- Los datos se cargarán aquí -->
               <p>No hay colaboradores pendientes.</p>
             </div>
           </section>
@@ -68,32 +66,50 @@
             </div>
           </section>
 
-          <!-- Infrastructure Info Section -->
-          <section id="infrastructure-info" class="content-section hidden">
-            <h2>Estructura de la Base de Datos</h2>
-            <p class="section-desc">Listado de tablas y columnas disponibles en el sistema.</p>
-            <div id="infrastructure-results" class="infra-container">
-              <div class="results-placeholder">Cargando estructura...</div>
+          <!-- Gestión Precios Section -->
+          <section id="gestion-precios" class="content-section hidden">
+            <h2>Configuración de Precios y Subcategorías</h2>
+            <div id="precios-container" class="sql-container">
+                <div class="form-group">
+                    <label>Categoría</label>
+                    <select id="select-categoria"></select>
+                </div>
+                <div class="form-group">
+                    <label>Subcategoría</label>
+                    <select id="select-subcategoria"></select>
+                </div>
+                <div class="form-group">
+                    <label>Nuevo Nombre Subcategoría</label>
+                    <input type="text" id="input-subcat-nombre" placeholder="Nombre..." />
+                </div>
+                <div class="form-group">
+                    <label>Tarifas de Plataforma (Modelo Híbrido)</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                        <input type="number" id="input-precio-normal" placeholder="Normal (Base)" title="Tarifa Normal (Base)" />
+                        <input type="number" id="input-precio-nocturno" placeholder="Media (Noche/Fest)" title="Tarifa Media (Nocturna/Festiva)" />
+                        <input type="number" id="input-precio-urgente" placeholder="Urgencia (24/7)" title="Tarifa Urgencia 24/7 (Alta)" />
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button id="btn-crear-subcat" class="btn-secondary">Añadir Subcat</button>
+                    <button id="btn-editar-subcat" class="btn-primary">Actualizar</button>
+                    <button id="btn-eliminar-subcat" class="btn-danger">Eliminar</button>
+                    <button id="btn-guardar-precio" class="btn-success">Guardar Precios</button>
+                </div>
             </div>
           </section>
 
           <!-- SQL Console Section -->
-          <section id="sql-console" class="content-section hidden">
-            <h2>Consola SQL de Emergencia</h2>
-            <p class="section-desc">Ejecuta sentencias directamente en la base de datos de Finite. Úsalo con precaución.</p>
-            
+          <section id="infrastructure-info" class="content-section hidden">
+            <h2>Consola SQL de Administración</h2>
             <div class="sql-container">
-              <div class="sql-input-area">
-                <textarea id="sql-input" placeholder="SELECT * FROM usuario LIMIT 10;"></textarea>
-                <div class="sql-actions">
-                  <button id="btn-run-sql" class="btn-primary">Ejecutar Query</button>
-                  <button id="btn-clear-sql" class="btn-secondary">Limpiar</button>
+                <textarea id="sql-input" style="width: 100%; height: 100px;"></textarea>
+                <div style="margin-top: 10px;">
+                    <button id="btn-run-sql" class="btn-primary">Ejecutar</button>
+                    <button id="btn-clear-sql" class="btn-secondary">Limpiar</button>
                 </div>
-              </div>
-              
-              <div id="sql-results-container" class="sql-results-area">
-                <div class="results-placeholder">Los resultados aparecerán aquí...</div>
-              </div>
+                <div id="sql-results-container" style="margin-top: 20px;"></div>
+                <div id="infrastructure-results"></div>
             </div>
           </section>
 
